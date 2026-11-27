@@ -71,11 +71,11 @@ import { HourPipe, NiceDatePipe, PesoPipe, hourLabel, isoDate } from '../../shar
             <!-- Duration -->
             <section class="mb-4" aria-labelledby="h-dur">
               <h2 id="h-dur" class="h6 mb-2">How long?</h2>
-              <div class="btn-group w-100" role="group" aria-label="Duration">
-                @for (h of [1, 2, 3, 4]; track h) {
-                  <button type="button" class="btn" [class.btn-dark]="hours() === h" [class.btn-light]="hours() !== h" [class.border]="hours() !== h" (click)="pickHours(h)">{{ h }} {{ h === 1 ? 'hour' : 'hrs' }}</button>
+              <select class="form-select" aria-label="Duration" [value]="hours()" (change)="pickHours(+$any($event.target).value)">
+                @for (h of durations(); track h) {
+                  <option [value]="h" [selected]="hours() === h">{{ h }} {{ h === 1 ? 'hour' : 'hours' }}</option>
                 }
-              </div>
+              </select>
             </section>
 
             <!-- Start time -->
@@ -175,6 +175,13 @@ export class FacilityDetailPage implements OnInit {
   date = signal(isoDate(new Date()));
   courtId = signal<number | null>(null);
   hours = signal(1);
+  /** Duration choices for the dropdown: 1 to 24 hours */
+  /** Duration choices: 1 hour up to the facility's open hours (never more than 24) */
+  durations = computed(() => {
+    const f = this.facility();
+    const max = f ? Math.min(24, f.close_hour - f.open_hour) : 24;
+    return Array.from({ length: Math.max(1, max) }, (_, i) => i + 1);
+  });
   start = signal<number | null>(null);
 
   dates = Array.from({ length: 14 }, (_, i) => {

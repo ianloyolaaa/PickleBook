@@ -40,8 +40,8 @@ router.post('/', requireRole('player'), asyncHandler(async (req, res) => {
   const end = start + hours;
 
   if (!court_id || !isValidDate(date)) return res.status(400).json({ message: 'Choose a court and date.' });
-  if (!Number.isInteger(start) || !Number.isInteger(hours) || hours < 1 || hours > 6)
-    return res.status(400).json({ message: 'Choose between 1 and 6 hours.' });
+  if (!Number.isInteger(start) || !Number.isInteger(hours) || hours < 1 || hours > 24)
+  return res.status(400).json({ message: 'Choose between 1 and 24 hours.' });
   if (date < todayPH() || (date === todayPH() && start <= currentHourPH()))
     return res.status(400).json({ message: 'That time has already passed.' });
 
